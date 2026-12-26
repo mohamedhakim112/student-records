@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en" data-type="software">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="page-type" content="software"><meta name="site-kind" content="software">
+<meta name="description" content="Sign in to SRMS to access academic records and courses.">
+<title>SRMS · Student Records</title>
+<style>
+:root{--ink:#132f30;--brand:#096350;--dim:#596d6c;--line:#d7dfdc;--soft:#eef6f2;--r:10px;--paper:#f7f9f7}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:15px/1.5 "Segoe UI",Arial,sans-serif;background:white;font-variant-numeric:tabular-nums}
+h1,h2,p{margin:0;text-wrap:pretty}h1,h2{line-height:1.15;letter-spacing:-.04em}
+h1{font-size:clamp(34px,3vw,46px);font-weight:650}h2{font-size:25px}
+p,small{color:var(--dim)}small{font-size:13px}
+button,input,select,textarea{font:inherit;color:inherit;border:1px solid var(--line);border-radius:var(--r);min-height:46px;background:white;padding:10px 14px}
+input,select,textarea{display:block;width:100%;margin-top:7px;min-width:0;font-weight:400;font-size:16px}
+input::placeholder,textarea::placeholder{color:#738280;font-size:15px}
+textarea{resize:vertical}
+button,.brand,.row,footer,.badge{display:flex;align-items:center;gap:10px}
+button{justify-content:center;cursor:pointer;font-weight:600;transition:transform .18s,background-color .18s,border-color .18s}
+button:hover{background:var(--soft);border-color:#97b4a9;transform:translateY(-1px)}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.65;cursor:wait}
+:focus-visible{outline:3px solid #41ae97;outline-offset:3px}
+.primary{background:var(--brand);color:white;border-color:transparent}
+.primary:hover{background:#084d40}
+svg{flex:none;display:block}
+.entry{display:grid;grid-template-columns:50% 50%;min-height:100svh}
+.art{position:relative;background:#103b40;color:white;overflow:hidden;min-height:620px}
+.scene{position:absolute;width:100%;height:100%;inset:0}
+.brand{font-size:25px;font-weight:700;letter-spacing:-.7px;gap:12px}
+.art .brand{position:absolute;top:6%;left:9%;font-size:29px}
+.caption{position:absolute;bottom:7%;left:9%;right:5%;font:normal clamp(36px,3.65vw,68px)/1.07 Georgia,serif;letter-spacing:-.035em;color:#fff9ea}
+.caption:before{content:"";width:51px;height:3px;background:#ffc273;display:block;margin-bottom:22px}
+.auth{position:relative;display:grid;place-items:center;padding:70px 9% 90px}
+.login{width:min(100%,404px);animation:enter .48s ease-out}
+.login>p{margin:10px 0 33px;font-size:16px}
+label{display:block;font-size:14px;font-weight:600}
+.field{position:relative;display:block}
+.field input{padding:0 46px;height:52px}
+.field>svg,.eye{position:absolute;top:50%;translate:0 -50%;color:var(--dim)}
+.field>svg{left:16px}.eye{right:4px;border:0;background:transparent;padding:12px}
+.login label+label{margin-top:21px}
+.login>button{width:100%;height:52px;font-size:16px}
+.login .primary{margin-top:28px}
+.divider{display:flex;align-items:center;gap:16px;color:var(--dim);font-size:13px;margin:21px 0}
+.divider:before,.divider:after{content:"";flex:1;background:var(--line);height:1px}
+footer{position:absolute;bottom:5%;justify-content:center;font-size:13px;color:var(--dim);gap:7px}
+.error{color:#ac3325;font-size:14px;overflow-wrap:anywhere}.error:not(:empty){margin-top:14px}
+.mobile{display:none}
+@keyframes enter{from{opacity:0;transform:translateY(9px)}}
+.shell{min-height:100svh;display:grid;grid-template-columns:246px minmax(0,1fr);background:var(--paper)}
+aside{display:flex;flex-direction:column;background:#103b39;color:white;padding:28px 17px;gap:30px}
+aside .brand{padding-left:12px}
+nav{display:grid;gap:5px}
+aside button{justify-content:flex-start;color:#e0efea;background:none;border:0;font-weight:500;font-size:14px}
+aside button:hover,aside button[aria-current]{background:#255651;color:white}
+aside button[aria-current]{box-shadow:inset 3px 0 #f5bd72}
+.account{margin-top:auto;padding:18px 10px 0;border-top:1px solid #47706b;overflow-wrap:anywhere}
+.account small{color:#cadecf;display:block}
+main{padding:clamp(22px,4vw,64px);min-width:0}
+.row{justify-content:space-between;flex-wrap:wrap}
+main>.row{margin:0 0 30px}
+.panel,dialog{background:white;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.panel{animation:enter .25s ease-out}
+.pad,dialog{padding:26px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px}
+.course{border-top:4px solid var(--brand)}.course h2{margin:18px 0 10px}.course p{margin-bottom:15px}
+.badge{display:inline-flex;padding:5px 10px;gap:6px;border-radius:8px;background:#e1f1e8;color:#175e49;font-size:13px;font-weight:600}
+.muted{background:#f7eddb;color:#835119}
+.scroll{overflow:auto}
+table{border-collapse:collapse;text-align:left;width:100%;font-size:14px}
+td,th{padding:16px 19px;border-bottom:1px solid #e6ebe9;overflow-wrap:anywhere;min-width:95px;max-width:350px}
+th{font-weight:600;background:#f0f4f2;color:var(--dim);white-space:nowrap}
+tr:last-child td{border:0}tbody tr:hover{background:#fafcfb}
+td button{min-height:40px;font-size:14px;padding:6px 12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.bar{display:flex;align-items:end;flex-wrap:wrap;gap:14px;margin-bottom:24px}
+.bar label{min-width:min(240px,100%)}.bar button{margin-left:auto}
+dl{margin:0}dt{font-size:13px;color:var(--dim)}dd{margin:4px 0;font-weight:600;overflow-wrap:anywhere}
+dialog{width:min(450px,94vw);color:inherit;max-height:90svh;overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:#081f22a8}
+dialog label,.stack label{margin-top:15px}
+dialog .actions,.stack button{margin-top:22px;justify-content:flex-end}
+.stack{max-width:560px}
+#toast:not(:empty){position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:white;padding:14px 22px;border-radius:12px}
+.secure{user-select:none;-webkit-user-select:none}
+.skip{position:fixed;left:10px;top:-100px;z-index:5;background:white;padding:12px}.skip:focus{top:10px}
+@media(max-width:900px){.shell{grid-template-columns:205px minmax(0,1fr)}aside{padding:22px 10px}.entry{grid-template-columns:44% 56%}.caption{font-size:32px}}
+@media(max-width:720px){
+.entry,.shell{display:block}.art{height:clamp(165px,28svh,240px);min-height:0}
+.scene{height:230%;top:-62%}.caption{display:none}.art .brand{top:18px;left:6%;font-size:23px;text-shadow:0 1px 5px #153e42}
+.auth{padding:30px 6%}.mobile{display:block;color:var(--brand);font-weight:600;margin-bottom:9px;font-size:13px}
+footer{position:static;margin-top:28px}.login>p{margin:8px 0 22px;font-size:15px}.divider{margin:14px 0}
+aside{display:grid;grid-template-columns:1fr auto;gap:12px;padding:12px}
+nav{grid-column:1/-1;grid-row:2;display:flex;overflow:auto}nav button{white-space:nowrap}
+.account{grid-column:1/-1;grid-row:3;margin:0;padding:8px 10px 0;font-size:13px}.account small{display:inline;margin-left:8px}
+.bar button{margin-left:0}.pad{padding:18px}main>.row{margin-bottom:20px}main h1{font-size:29px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{body.secure>*{display:none!important}}
+</style>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<div id="app"></div><dialog id="modal" aria-labelledby="title"></dialog><div id="toast" role="status"></div>
+<template id="landscape">
+<svg aria-hidden="true" class="scene" viewBox="0 0 760 960" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#16545c"/><stop offset=".31" stop-color="#81aaa0"/><stop offset=".52" stop-color="#ffd599"/><stop offset=".7" stop-color="#ffac65"/></linearGradient>
+<linearGradient id="shade" x2="0" y2="1"><stop stop-color="#062e32" stop-opacity="0"/><stop offset=".7" stop-color="#072e30"/></linearGradient>
+<pattern id="windows" width="40" height="72" patternUnits="userSpaceOnUse"><path fill="#1a4042" d="M7 61V26a10 10 0 0 1 20 0v35Z"/><path fill="#f3b665" d="M10 59V27a7 7 0 0 1 14 0v32Z"/><path stroke="#335052" stroke-width="3" d="M17 18v42M9 34h16M9 48h16"/></pattern>
+<g id="tree"><path fill="currentColor" d="M-5 0v-58Q-37-54-24-127L-28-122Q-17-238 0-286Q14-249 23-163L19-168Q37-68 6-57V0Z"/><path fill="#0c3036" opacity=".43" d="M0-277L-2-57Q-35-50-22-126L-28-122Z"/></g>
+<g id="pill"><path fill="#f6c37e" d="M-10 0H10L8 124H-8Z"/><path fill="#a06949" d="M2 0H10L8 124H1Z"/><path fill="#fbd89c" d="M-14 0H14V6H-14ZM-12 119H12V125H-12Z"/></g>
+<filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".56" numOctaves="3" stitchTiles="stitch"/></filter>
+</defs>
+<path fill="url(#sky)" d="M0 0H760V960H0Z"/>
+<circle fill="#ffedb4" cx="232" cy="410" r="110"/>
+<g fill="#ffe5bb" opacity=".57">
+<path d="M-80 320Q58 292 89 301Q149 266 206 293L350 314L137 309L202 320Z"/>
+<path d="M462 261L588 243Q629 212 676 227Q721 198 812 209V260L716 249Z"/>
+<path d="M-30 393L83 374L279 387L39 387Z M510 367L720 331H770V355Z"/></g>
+<g fill="none" stroke="#103f43" stroke-width="3" stroke-linecap="round">
+<path d="M204 234q15 0 21 9q2-13 15-19M260 199q10 0 15 7q2-10 14-14M297 256q10-1 14 5q3-9 12-11M168 188q9 1 13 7q2-8 11-10"/>
+</g>
+<path fill="#c18c64" d="M0 450L85 432L160 468L226 459L354 510L520 474L623 480L760 413V740H0Z"/>
+<path fill="#65847a" d="M0 467L133 512L253 502L360 542L546 507L668 484L762 439V710H0Z"/>
+<path fill="#386569" d="M0 518L209 546L487 555L760 477V761H0Z"/>
+<g transform="translate(416 0)">
+<path fill="#a96f4d" d="M-365 563H365V724H-365Z"/>
+<path fill="#27474a" d="M-378 563L-340 515H325L379 563Z"/>
+<path fill="#edb275" d="M-366 562H365V574H-366ZM-366 641H365V646H-366Z"/>
+<path fill="url(#windows)" d="M-360 576H360V720H-360Z"/>
+<path fill="#203e42" d="M-4 340V238L0 209L4 238V340Z"/>
+<path fill="#f0b272" d="M1 235Q20 224 50 239L43 244L53 252Q27 241 1 253Z"/>
+<path fill="#164246" d="M-21 316V285L0 260L21 285V316Z"/>
+<path fill="#efbe7c" d="M-15 310V287H-9V310ZM-3 310V287H3V310ZM9 310V287H15V310Z"/>
+<path fill="#295554" d="M-89 413Q-89 338-22 309H22Q89 338 89 413Z"/>
+<path fill="#123a40" d="M-12 309H22Q89 338 89 413H18Q18 335-12 309Z"/>
+<path fill="none" stroke="#6a8473" stroke-width="3" d="M-12 310Q-53 338-53 412M-17 310Q-77 350-77 412M14 310Q58 342 58 412M0 310V412"/>
+<path fill="#edaf67" d="M-90 413H90V515H-90Z"/><path fill="#965740" d="M17 413H90V515H17Z"/>
+<path fill="#143a3e" d="M-100 407H100L90 420H-90Z"/>
+<path fill="url(#windows)" d="M-80 425H-39V495H-80ZM40 425H80V495H40Z"/>
+<circle cy="460" r="34" fill="#513e34"/><circle cy="460" r="28" fill="#ffe8ab"/>
+<circle cy="460" r="24" stroke="#845035" stroke-width="3" fill="none" stroke-dasharray="2 10.57"/>
+<path stroke="#15383a" stroke-width="4" fill="none" d="M-12 448L0 460L15 451"/>
+<path fill="#613f33" d="M-133 562H133V710H-133Z"/>
+<path fill="#1b3537" d="M-24 697V624A24 24 0 0 1 24 624V697Z"/>
+<path fill="#193b3f" d="M-171 565L0 487L171 565Z"/>
+<path fill="#fcd38b" d="M-164 570L0 497L164 570ZM-151 570H151V581H-151Z"/>
+<path fill="#b67043" d="M-124 562L0 510L124 562Z"/>
+<circle cy="542" r="13" fill="#ffd38c"/>
+<use href="#pill" x="-120" y="581"/><use href="#pill" x="-75" y="581"/><use href="#pill" x="-37" y="581"/><use href="#pill" x="37" y="581"/><use href="#pill" x="75" y="581"/><use href="#pill" x="120" y="581"/>
+<path fill="#ca8757" d="M-148 705H148V716H160V726H174V739H-174V726H-160V716H-148Z"/>
+</g>
+<use href="#tree" color="#204e4a" transform="translate(20 760) scale(1.4)"/><use href="#tree" color="#204e4a" transform="translate(109 738) scale(1.1)"/><use href="#tree" color="#204e4a" transform="translate(165 740) scale(0.72)"/><use href="#tree" color="#204e4a" transform="translate(220 753) scale(0.88)"/><use href="#tree" color="#204e4a" transform="translate(650 754) scale(0.96)"/><use href="#tree" color="#0d373c" transform="translate(705 755) scale(1.5)"/><use href="#tree" color="#0d373c" transform="translate(766 774) scale(1.25)"/><use href="#tree" color="#0d373c" transform="translate(64 812) scale(1.6)"/><use href="#tree" color="#0d373c" transform="translate(585 770) scale(0.67)"/>
+<path fill="#164341" d="M0 699Q122 651 240 711T550 718Q670 662 760 684V960H0Z"/>
+<circle cx="0" cy="756" r="27" fill="#0e3739"/><circle cx="18" cy="729.7247729828391" r="28" fill="#0e3739"/><circle cx="36" cy="758.4746779400318" r="29" fill="#0e3739"/><circle cx="54" cy="748.4328917048555" r="30" fill="#0e3739"/><circle cx="72" cy="753.0529926406665" r="31" fill="#0e3739"/><circle cx="90" cy="769.2812171817845" r="32" fill="#0e3739"/><circle cx="108" cy="748.9765036732059" r="33" fill="#0e3739"/><circle cx="126" cy="782.0421566748761" r="27" fill="#0e3739"/><circle cx="144" cy="753.8801564919089" r="28" fill="#0e3739"/><circle cx="162" cy="781.6341294540667" r="29" fill="#0e3739"/><circle cx="180" cy="767.9471470691115" r="30" fill="#0e3739"/><circle cx="198" cy="771.5910881655518" r="31" fill="#0e3739"/><circle cx="216" cy="783.5592011232634" r="32" fill="#0e3739"/><circle cx="234" cy="761.2950710984397" r="33" fill="#0e3739"/><circle cx="252" cy="790.7101537586715" r="27" fill="#0e3739"/><circle cx="270" cy="759.0043552239227" r="28" fill="#0e3739"/><circle cx="288" cy="784.2363295825982" r="29" fill="#0e3739"/><circle cx="306" cy="765.777658887951" r="30" fill="#0e3739"/><circle cx="324" cy="767.5857057691787" r="31" fill="#0e3739"/><circle cx="342" cy="774.7358763098238" r="32" fill="#0e3739"/><circle cx="360" cy="750.3722539934798" r="33" fill="#0e3739"/><circle cx="378" cy="776.1987105536081" r="27" fill="#0e3739"/><circle cx="396" cy="741.4980815109205" r="28" fill="#0e3739"/><circle cx="414" cy="764.9369642410358" r="29" fill="#0e3739"/><circle cx="432" cy="742.8600497062961" r="30" fill="#0e3739"/><circle cx="450" cy="744.231558351506" r="31" fill="#0e3739"/><circle cx="468" cy="748.2268303941939" r="32" fill="#0e3739"/><circle cx="486" cy="723.7600307736357" r="33" fill="#0e3739"/><circle cx="504" cy="748.0917663103905" r="27" fill="#0e3739"/><circle cx="522" cy="712.8384125723596" r="28" fill="#0e3739"/><circle cx="540" cy="736.9387601970263" r="29" fill="#0e3739"/><circle cx="558" cy="713.9381540903801" r="30" fill="#0e3739"/><circle cx="576" cy="717.5942758124409" r="31" fill="#0e3739"/><circle cx="594" cy="721.1961912491929" r="32" fill="#0e3739"/><circle cx="612" cy="699.4673665004001" r="33" fill="#0e3739"/><circle cx="630" cy="724.9886191635635" r="27" fill="#0e3739"/><circle cx="648" cy="691.946102914008" r="28" fill="#0e3739"/><circle cx="666" cy="719.2097559531267" r="29" fill="#0e3739"/><circle cx="684" cy="697.759539608598" r="30" fill="#0e3739"/><circle cx="702" cy="705.9242097481294" r="31" fill="#0e3739"/><circle cx="720" cy="711.1423922550179" r="32" fill="#0e3739"/><circle cx="738" cy="693.9821238801379" r="33" fill="#0e3739"/><circle cx="756" cy="722.1342489574168" r="27" fill="#0e3739"/><circle cx="774" cy="692.6022321673341" r="28" fill="#0e3739"/><circle cx="792" cy="723.8672627254773" r="29" fill="#0e3739"/>
+<path fill="url(#shade)" d="M0 632H760V960H0Z"/>
+<path filter="url(#grain)" opacity=".12" d="M0 0H760V960H0Z"/>
+</svg></template>
+<script>
+const $=s=>document.querySelector(s),app=$('#app'),modal=$('#modal')
+const paths={
+ user:'M20 21v-2a5 5 0 0 0-5-5H9a5 5 0 0 0-5 5v2 M16 7a4 4 0 1 1-8 0a4 4 0 1 1 8 0',
+ lock:'M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3M12 15v2',
+ eye:'M2 12Q12-4 22 12Q12 28 2 12M15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0',
+ arrow:'M4 12h16m-6-6 6 6-6 6',shield:'M12 2 3 6v6q0 6 9 10 9-4 9-10V6Z M8 12l3 3 5-6',
+ book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+ grade:'M5 3h14v18H5z M8 8h8M8 12h8M8 16h4',calendar:'M3 5h18v16H3z M3 10h18 M8 3v4m8-4v4m-8 8 3 3 5-5',
+ stats:'M4 19v-6m7 6V4m7 15V9',exit:'M10 4H3v16h7M9 12h12m-5-5 5 5-5 5',
+ people:'M15 20v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2M12 7a3.5 3.5 0 1 1-7 0a3.5 3.5 0 1 1 7 0M16 4q7 3 0 7m1 3q5 1 5 6',
+ plus:'M5 12h14M12 5v14'}
+function icon(n,w=19){return `<svg aria-hidden="true" width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[n]}"/></svg>`}
+const brand=`<div class="brand"><svg width="41" height="44" viewBox="0 0 44 46" aria-hidden="true"><path fill="currentColor" d="M22 1 43 10 22 19 1 10Z M2 15l18 8v16L2 30Zm40 0-18 8v16l18-9Z"/><path fill="#ffcb81" d="M2 34l20 9 20-9v4l-20 8-20-8Z"/></svg>SRMS</div>`
+const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+let me,role,courses=[],page,seq=0,timer,notice
+function notify(message){clearTimeout(notice);$('#toast').textContent=message;notice=setTimeout(()=>$('#toast').textContent='',3600)}
+function protect(on){document.body.classList.toggle('secure',on)}
+for(const event of ['copy','cut','paste','contextmenu','dragstart','selectstart','keydown']){
+ document.addEventListener(event,e=>{
+ if(!document.body.classList.contains('secure'))return
+ if(event==='keydown'&&(!(e.metaKey||e.ctrlKey)||!['c','x','v','p','s'].includes(e.key.toLowerCase())))return
+ e.preventDefault()
+ })
+}
+async function api(action,values={}){
+ if(location.protocol==='file:')throw Error('Run app.py to connect to SQL Server.')
+ const token=me?.token||''
+ const r=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json',Authorization:token},body:JSON.stringify({...values,action})})
+ const data=await r.json()
+ if(token!==(me?.token||''))throw Error('Session changed.')
+ if(!r.ok){if(r.status===401&&me)login(data.error);throw Error(data.error)}
+ if(action!=='Logout'){
+ clearTimeout(timer);timer=setTimeout(()=>logout('Session expired. Please sign in again.'),900000)}
+ return data
+}
+function logout(msg=''){api('Logout').catch(()=>{});login(msg)}
+function login(message=''){
+ clearTimeout(timer);seq++;me=null;role=null;courses=[];modal.close();modal.innerHTML='';protect(false);notify('')
+ app.innerHTML=`<div class="entry"><div class="art">${$('#landscape').innerHTML}${brand}<div class="caption">Student Records<br>Management System</div></div>
+ <section class="auth" id="content"><form class="login">
+ <span class="mobile">Student Records Management System</span>
+ <h1>Welcome back</h1><p>Sign in to access your academic portal.</p>
+ <label for="username">Username</label><span class="field">${icon('user')}<input id="username" name="Username" placeholder="Enter your username" required maxlength="50" spellcheck="false" autocomplete="username"></span>
+ <label for="password" style="display:block;margin-top:21px">Password</label><span class="field">${icon('lock')}<input id="password" name="Password" placeholder="Enter your password" required type="password" maxlength="256" autocomplete="current-password"><button type="button" class="eye" aria-label="Show password">${icon('eye',21)}</button></span>
+ <div class="error" role="alert">${esc(message)}</div><button class="primary">Sign in ${icon('arrow')}</button>
+ <div class="divider">or</div><button id="guest" type="button">${icon('people',21)} Continue as guest</button></form>
+ <footer>${icon('shield',17)} Secure access · Authorized users only</footer></section></div>`
+ $('.eye').onclick=e=>{
+ const p=$('#password'),show=p.type==='password'
+ p.type=show?'text':'password';e.currentTarget.setAttribute('aria-label',show?'Hide password':'Show password')
+ e.currentTarget.innerHTML=icon('eye',21).replace('</svg>',show?'<path d="M3 3l18 18"/></svg>':'</svg>')}
+ $('.login').onsubmit=e=>{e.preventDefault();sign('Login',Object.fromEntries(new FormData(e.target)))}
+ $('#guest').onclick=()=>sign('Guest')
+}
+async function sign(action,data){
+ const buttons=document.querySelectorAll('.login button');buttons.forEach(b=>b.disabled=true)
+ $('.error').textContent='';const b=action==='Guest'?$('#guest'):$('.primary'),html=b.innerHTML;b.textContent='Signing in…'
+ try{me=await api(action,data);role=me.Role;courses=await api('GetCourses');dashboard()}
+ catch(e){if(me)return logout(e.message);$('.error').textContent=e.message;buttons.forEach(b=>b.disabled=false);b.innerHTML=html}
+}
+const pages={
+ users:['User management','people','GetUsers'],requests:['Pending role requests','shield','GetPendingRequests'],
+ grades:['Grades','grade','GetGrades'],published:['Published grades','grade','GetMyPublishedGrades'],
+ attendance:['Attendance','calendar','GetAttendance'],students:['Course roster','people','GetTAStudents'],
+ courses:['Courses','book'],stats:['Course statistics','stats','GetSafeStatistics'],
+ profile:['My profile','user','GetProfile'],upgrade:['Request role upgrade','arrow']}
+const menus={Admin:'users requests grades attendance courses stats profile',Instructor:'grades attendance courses stats profile',TA:'attendance students courses stats profile upgrade',Student:'profile published attendance courses stats upgrade',Guest:'courses'}
+const levels=['','Unclassified','Confidential','Secret','Top Secret']
+function dashboard(){
+ const menu=menus[role].split(' ')
+ app.innerHTML=`<div class="shell"><aside>${brand}<nav>${menu.map(id=>`<button data-page="${id}">${icon(pages[id][1])}${pages[id][0]}</button>`).join('')}</nav>
+ <div class="account">${esc(me.Username)}<small>${role} · ${levels[me.ClearanceLevel]}</small></div><button id="exit">${icon('exit')}Sign out</button></aside><main id="content"></main></div>`
+ $('#exit').onclick=()=>logout()
+ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>openPage(b.dataset.page))
+ openPage(menu[0])
+}
+function course(id){return courses.find(c=>c.CourseID==id)?.CourseName||'Course '+id}
+function options(items,val){return items.map(([v,l])=>`<option value="${esc(v)}" ${v==val?'selected':''}>${esc(l)}</option>`).join('')}
+function choose(name,label,items,val){return `<label>${label}<select required name="${name}">${options(items,val)}</select></label>`}
+function picker(id){return choose('CourseID','Course',courses.map(c=>[c.CourseID,c.CourseName]),id)}
+function input(name,label,value='',type='text',extra='required maxlength="100"'){
+ return `<label>${label}<input name="${name}" type="${type}" value="${esc(value)}" autocomplete="${type==='password'?'new-password':'off'}" ${extra}></label>`
+}
+const err='<div class="error" role="alert"></div>'
+async function openPage(id,selected){
+ page=id;const ticket=++seq,main=$('main'),[title,,proc]=pages[id]
+ document.querySelectorAll('nav button').forEach(b=>b.dataset.page===id?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'))
+ const sensitive=['grades','attendance','users','published','stats'].includes(id)
+ protect(sensitive)
+ main.innerHTML=`<div class="row"><h1>${title}</h1><span class="badge">${icon('shield',16)}${id==='users'?'Top Secret':sensitive?'Secret':id==='courses'?'Public':'Confidential'}</span></div><div class="bar"></div><div id="view" aria-live="polite">Loading…</div>`
+ const view=$('#view'),bar=$('.bar')
+ if(id==='courses'){
+ view.className='grid';view.innerHTML=courses.map(c=>`<article class="panel pad course"><span class="badge">${icon('book')}Course ${c.CourseID}</span><h2>${esc(c.CourseName)}</h2><p>${esc(c.Description)}</p><small>${esc(c.PublicInfo)}</small></article>`).join('')||'No courses available.';return}
+ if(id==='upgrade'){
+ view.innerHTML=`<form class="stack pad panel"><p>Your current role is ${role}. An administrator will review your request.</p>${choose('RequestedRole','Requested role',role==='TA'?[['Instructor','Instructor']]:[['TA','Teaching assistant (TA)']])}<label>Reason<textarea required rows="4" name="Reason" maxlength="250"></textarea></label><label>Comments (optional)<textarea rows="2" name="Comments" maxlength="250"></textarea></label>${err}<button class="primary">Submit request</button></form>`
+ $('.stack').onsubmit=e=>save(e,'SubmitRoleRequest',{},'Request submitted for review.');return}
+ const filter=['stats','students'].includes(id)
+ if(filter){
+ bar.innerHTML=picker(selected);bar.querySelector('select').onchange=e=>openPage(id,e.target.value)
+ selected=bar.querySelector('select').value
+ if(!selected){view.textContent='No courses available.';return}}
+ try{
+ const rows=await api(proc,filter?{CourseID:selected}:{})
+ if(seq!==ticket)return
+ const add={users:'Create user',grades:'Add grade',attendance:role!=='Student'?'Record attendance':'',profile:role!=='Student'&&rows.length?'Edit profile':''}[id]
+ if(add){const b=document.createElement('button');b.className='primary';b.innerHTML=(id==='profile'?'':icon('plus'))+add;b.onclick=()=>edit('add',rows[0]||{});bar.append(b)}
+ if(!rows.length){view.innerHTML='<div class="panel pad">'+({requests:'No pending role requests.',stats:'No result available. Statistics require at least three eligible students and course access.',students:'No students available for this assignment.',published:'No grades published yet.'}[id]||'No records available.')+'</div>';return}
+ if(id==='profile'){
+ view.innerHTML='<dl class="panel pad grid">'+Object.entries(rows[0]).map(([k,v])=>`<div><dt>${heading(k)}</dt><dd>${esc(v??'—')}</dd></div>`).join('')+'</dl>';return}
+ const keys=Object.keys(rows[0]).filter(k=>!(k==='DateEntered'&&role==='Admin')&&!(k==='CourseID'&&id==='published'))
+ const actions={users:['Change role'],requests:['Approve','Deny'],attendance:role==='Student'?[]:['Edit'],grades:['Edit','Publish']}[id]||[]
+ view.innerHTML=`<div class="panel scroll" tabindex="0"><table><thead><tr>${keys.map(k=>'<th>'+heading(k)+'</th>').join('')}${actions.length?'<th>Actions</th>':''}</tr></thead><tbody>${rows.map((row,i)=>`<tr>${keys.map(k=>'<td>'+cell(k,row[k])+'</td>').join('')}${actions.length?`<td><div class="actions">${id==='users'&&row.Username.toLowerCase()===me.Username.toLowerCase()?'You':actions.map(a=>`<button data-i="${i}" data-act="${a}">${a==='Publish'&&row.IsPublished?'Unpublish':a}</button>`).join('')}</div></td>`:''}</tr>`).join('')}</tbody></table></div>`
+ view.querySelectorAll('button').forEach(b=>b.onclick=()=>edit(b.dataset.act,rows[b.dataset.i]))
+ }catch(e){if(ticket===seq)view.textContent=e.message}
+}
+function heading(k){return ({CourseID:'Course',GradeValue:'Grade',IsPublished:'Visibility',n:'Students',avg_grade:'Average grade',DOB:'Date of birth'})[k]||k.replace(/([a-z])([A-Z])/g,'$1 $2')}
+function cell(k,v){
+ if(v==null)return '—'
+ if(k==='CourseID')return esc(course(v))
+ if(k==='ClearanceLevel')return esc(levels[v])
+ if(k==='IsPublished'||(k==='Status'&&page==='attendance'))return `<span class="badge ${v?'':'muted'}">${k==='Status'?(v?'Present':'Absent'):(v?'Published':'Draft')}</span>`
+ if(k.startsWith('Date'))return esc(new Date(v.replace(' ','T')).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'}))
+ if(k==='avg_grade')return Number(v).toFixed(2)
+ return esc(v)
+}
+function edit(action,row){
+ let proc,title,fields='',fixed={},button='Save changes'
+ const adding=action==='add'
+ const profile=(r={})=>input('FullName','Full name',r.FullName)+input('Email','Email',r.Email,'email')
+ const sid=(optional=false)=>input('StudentID',optional?'Student ID (required for a new student profile)':'Student ID','','number',(optional?'':'required ')+'min="1" max="2147483647"')
+ if(page==='profile'){title='Edit profile';proc='UpdateProfile';fields=profile(row)}
+ if(page==='users'){
+ title=adding?'Create user':'Change role for '+row.Username
+ proc=adding?'CreateUser':'ChangeUserRole'
+ if(adding)fields=input('NewUsername','Username','','text','maxlength="50" required spellcheck="false"')+input('NewPassword','Password (8 characters minimum)','','password','required minlength="8" maxlength="256"')
+ else fixed.Target=row.Username
+ fields+=choose('NewRole','Role',Object.keys(menus).filter(r=>adding||r!==row.Role).map(r=>[r,r]),'Student')+'<div id="details"></div>'
+ }
+ if(page==='requests'){
+ title=action+' request?';button=action;proc=action+'RoleRequest';fixed.RequestID=String(row.RequestID)
+ fields=`<p>${esc(row.Username)} · ${esc(row.CurrentRole)} → ${esc(row.RequestedRole)}</p>`
+ }
+ if(page==='grades'||page==='attendance'){
+ const grade=page==='grades'
+ proc=(adding?'Add':'Update')+(grade?'Grade':'Attendance')
+ title=(adding?'Add ':'Edit ')+(grade?'grade':'attendance')
+ if(adding)fields=sid()+picker()
+ else{
+ const k=grade?'GradeID':'AttendanceID';fixed[k]=String(row[k])
+ fields=`<p>Student ${row.StudentID} · ${esc(course(row.CourseID))}</p>`}
+ if(action==='Publish'){
+ proc='SetGradePublished';fixed.IsPublished=row.IsPublished?'0':'1';button=row.IsPublished?'Unpublish':'Publish';title=button+' grade?'
+ }else fields+=grade?input('GradeValue','Grade (0–100)',adding?'':row.GradeValue,'number','required min="0" max="100" step="0.01"'):choose('Status','Status',[['1','Present'],['0','Absent']],adding?'1':Number(row.Status))
+ }
+ modal.innerHTML=`<form><h2 id="title">${esc(title)}</h2>${fields}${err}<div class="actions"><button type="button">Cancel</button><button class="primary">${button}</button></div></form>`
+ if(page==='users'){
+ const sel=modal.querySelector('select')
+ sel.onchange=()=>{
+ const r=sel.value
+ $('#details').innerHTML=((adding||row.Role==='Guest')&&r!=='Guest'?profile():'')+(r==='Student'?sid(!adding)+(adding?input('Phone','Phone (optional)','','tel','maxlength="20"')+input('DOB','Date of birth (optional)','','date','')+input('Department','Department (optional)','','text','maxlength="50"'):''):'')}
+ sel.onchange()
+ }
+ modal.querySelector('button').onclick=()=>modal.close()
+ modal.querySelector('form').onsubmit=e=>save(e,proc,fixed,'Changes saved.')
+ modal.showModal()
+}
+modal.onclose=()=>modal.replaceChildren()
+async function save(e,proc,fixed,msg){
+ e.preventDefault()
+ const form=e.target,btn=form.querySelector('.primary'),text=btn.textContent,stamp=seq
+ const body={...Object.fromEntries(new FormData(form)),...fixed}
+ btn.disabled=true;btn.textContent='Saving…'
+ try{
+ await api(proc,body)
+ if(stamp!==seq)return
+ modal.close();notify(msg);openPage(page)
+ }catch(error){form.querySelector('.error').textContent=error.message}
+ finally{btn.disabled=false;btn.textContent=text}
+}
+login()
+</script></body></html>
